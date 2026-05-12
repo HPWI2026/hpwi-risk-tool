@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HPWI Preliminary Groundwater Risk Score</title>
+  <style>
+    :root {
+      --hpwi-blue: #12395b;
+      --hpwi-gold: #c69c4a;
+      --hpwi-light: #f5f7f8;
+      --hpwi-dark: #1d1d1d;
+      --low: #2f7d32;
+      --moderate: #c28a00;
+      --high: #b3261e;
+      --border: #d9dee3;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      color: var(--hpwi-dark);
+    }
+
+    .hpwi-widget {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      background: #ffffff;
+    }
+
+    .hpwi-header {
+      border-left: 7px solid var(--hpwi-gold);
+      padding-left: 18px;
+      margin-bottom: 24px;
+    }
+
+    .hpwi-header h2 {
+      margin: 0 0 8px 0;
+      color: var(--hpwi-blue);
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .hpwi-header p {
+      margin: 0;
+      font-size: 16px;
+      color: #4a4f55;
+      line-height: 1.5;
+    }
+
+    .hpwi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .hpwi-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hpwi-field label {
+      font-weight: 700;
+      color: var(--hpwi-blue);
+      font-size: 14px;
+    }
+
+    .hpwi-field small {
+      color: #68717a;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .hpwi-field input,
+    .hpwi-field select {
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .hpwi-actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hpwi-btn {
+      background: var(--hpwi-blue);
+      color: #fff;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .hpwi-btn:hover {
+      background: #0c2c47;
+    }
+
+    .hpwi-reset {
+      background: #eef2f4;
+      color: var(--hpwi-blue);
+    }
+
+    .hpwi-result {
+      margin-top: 26px;
+      display: none;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .hpwi-score-band {
+      padding: 22px;
+      color: white;
+    }
+
+    .hpwi-score-band h3 {
+      margin: 0 0 8px 0;
+      font-size: 25px;
+    }
+
+    .hpwi-score-band p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .hpwi-score-number {
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .hpwi-result-body {
+      padding: 22px;
+      background: var(--hpwi-light);
+    }
+
+    .hpwi-result-body h4 {
+      margin: 0 0 10px 0;
+      color: var(--hpwi-blue);
+      font-size: 19px;
+    }
+
+    .hpwi-list {
+      margin: 0 0 18px 18px;
+      padding: 0;
+      line-height: 1.55;
+    }
+
+    .hpwi-cta {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .hpwi-cta strong {
+      color: var(--hpwi-blue);
+    }
+
+    .hpwi-cta a {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--hpwi-gold);
+      color: #111;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .hpwi-disclaimer {
+      font-size: 12px;
+      color: #626b73;
+      line-height: 1.45;
+      margin-top: 16px;
+    }
+
+    .hpwi-full {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 720px) {
+      .hpwi-widget {
+        margin: 16px;
+        padding: 20px;
+      }
+      .hpwi-grid {
+        grid-template-columns: 1fr;
+      }
+      .hpwi-header h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hpwi-widget">
+    <div class="hpwi-header">
+      <h2>Free Preliminary Groundwater Risk Score</h2>
+      <p>Buying, selling, inheriting, or developing rural property? Use this quick screening tool to identify possible groundwater concerns before you make a major decision.</p>
+    </div>
+
+    <form id="hpwiRiskForm">
+      <div class="hpwi-grid">
+        <div class="hpwi-field">
+          <label for="propertyUse">Primary Property Use</label>
+          <select id="propertyUse" required>
+            <option value="">Select one</option>
+            <option value="residential">Rural home / small acreage</option>
+            <option value="livestock">Livestock / ranch</option>
+            <option value="dryland">Dryland farm</option>
+            <option value="irrigated">Irrigated farm</option>
+            <option value="development">Development / investment tract</option>
+          </select>
+        </div>
+
+        <div class="hpwi-field">
+          <label for="acreage">Approximate Acreage</label>
+          <input id="acreage" type="number" min="1" placeholder="Example: 160" required />
+        </div>
+
+        <div class="hpwi-field">
+          <label for="waterSource">Known Water Source</label>
+          <select id="waterSource" required>
+            <option value="">Select one</option>
+            <option value="domestic">Domestic well</option>
+            <option value="irrigation">Irrigation well</option>
+            <option value="community">Community/public water</option>
+            <option value="none">No known water source</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+
+        <div class="hpwi-field">
+          <label for="wellAge">Estimated Well Age</label>
+          <select id="wellAge" required>
+            <option value="">Select one</option>
+            <option value="newer">Less than 10 years</option>
+            <option value="middle">10–30 years</option>
+            <option value="older">More than 30 years</option>
+            <option value="unknown">Unknown</option>
+            <option value="none">No well / not applicable</option>
+          </select>
+        </div>
+
+        <div class="hpwi-field">
+          <label for="neighborIrrigation">Nearby Irrigation Activity</label>
+          <small>Within roughly 1 mile of the property.</small>
+          <select id="neighborIrrigation" required>
+            <option value="">Select one</option>
+            <option value="none">Little or none visible</option>
+            <option value="some">Some nearby irrigation</option>
+            <option value="heavy">Heavy irrigation nearby</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+
+        <div class="hpwi-field">
+          <label for="knownDecline">Known Water-Level Decline</label>
+          <select id="knownDecline" required>
+            <option value="">Select one</option>
+            <option value="none">No known decline issue</option>
+            <option value="moderate">Some decline concerns</option>
+            <option value="severe">Major decline concerns</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+
+        <div class="hpwi-field">
+          <label for="decisionType">Why Are You Checking?</label>
+          <select id="decisionType" required>
+            <option value="">Select one</option>
+            <option value="buying">Thinking about buying</option>
+            <option value="selling">Preparing to sell</option>
+            <option value="lender">Financing / lending concern</option>
+            <option value="inherited">Inherited property</option>
+            <option value="planning">Long-term planning</option>
+          </select>
+        </div>
+
+        <div class="hpwi-field">
+          <label for="contactEmail">Email for Follow-Up</label>
+          <input id="contactEmail" type="email" placeholder="name@example.com" />
+          <small>Optional. Add this if you want HPWI to review your result.</small>
+        </div>
+
+        <div class="hpwi-field hpwi-full">
+          <label for="location">Property Location</label>
+          <input id="location" type="text" placeholder="County, state, nearest town, or legal description" required />
+          <small>This tool does not use live groundwater datasets. A full HPWI review checks public records, well data, mapped aquifer conditions, and local risk factors.</small>
+        </div>
+      </div>
+
+      <div class="hpwi-actions">
+        <button class="hpwi-btn" type="submit">Calculate My Preliminary Risk Score</button>
+        <button class="hpwi-btn hpwi-reset" type="button" onclick="resetHpwiTool()">Reset</button>
+      </div>
+    </form>
+
+    <div id="hpwiResult" class="hpwi-result">
+      <div id="hpwiScoreBand" class="hpwi-score-band">
+        <div id="hpwiScoreNumber" class="hpwi-score-number">0</div>
+        <h3 id="hpwiRiskLevel">Risk Level</h3>
+        <p id="hpwiRiskSummary">Summary goes here.</p>
+      </div>
+      <div class="hpwi-result-body">
+        <h4>What This Preliminary Score Means</h4>
+        <ul id="hpwiFindings" class="hpwi-list"></ul>
+
+        <div class="hpwi-cta">
+          <strong>This is a screening score, not a final groundwater opinion.</strong><br />
+          A complete HPWI review can evaluate nearby wells, water-level trends, aquifer conditions, production risk, district rules, and property-specific limitations.
+          <br />
+          <a id="hpwiEmailLink" href="mailto:info@highplainswaterintel.com?subject=Groundwater%20Risk%20Score%20Follow-Up">Request a Deeper Groundwater Review</a>
+        </div>
+
+        <p class="hpwi-disclaimer">
+          Disclaimer: This preliminary tool is based only on user-provided answers and general groundwater risk logic. It does not access live well records, measured water levels, aquifer maps, production data, property boundaries, or regulatory records. It should not be used as a substitute for a professional site-specific groundwater investigation, permitting review, engineering study, appraisal, or legal opinion.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getValue(id) {
+      return document.getElementById(id).value;
+    }
+
+    function addFinding(findings, text) {
+      findings.push(text);
+    }
+
+    document.getElementById('hpwiRiskForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      let score = 0;
+      const findings = [];
+
+      const propertyUse = getValue('propertyUse');
+      const acreage = Number(getValue('acreage')) || 0;
+      const waterSource = getValue('waterSource');
+      const wellAge = getValue('wellAge');
+      const neighborIrrigation = getValue('neighborIrrigation');
+      const knownDecline = getValue('knownDecline');
+      const decisionType = getValue('decisionType');
+      const location = getValue('location');
+      const contactEmail = getValue('contactEmail');
+
+      if (propertyUse === 'irrigated') {
+        score += 22;
+        addFinding(findings, 'Irrigated property usually carries higher groundwater exposure because future productivity may depend heavily on well capacity, aquifer thickness, pumping limits, and water-level decline.');
+      } else if (propertyUse === 'development') {
+        score += 18;
+        addFinding(findings, 'Development or investment property can carry hidden water-supply risk if domestic capacity, long-term availability, or regulatory limits have not been reviewed.');
+      } else if (propertyUse === 'livestock') {
+        score += 14;
+        addFinding(findings, 'Livestock and ranch uses depend on reliable water access, especially during drought or periods of declining well yield.');
+      } else if (propertyUse === 'residential') {
+        score += 10;
+        addFinding(findings, 'Rural residential property can still carry meaningful water risk if the domestic well is old, shallow, poorly documented, or affected by nearby pumping.');
+      } else if (propertyUse === 'dryland') {
+        score += 7;
+        addFinding(findings, 'Dryland property may have lower pumping exposure, but domestic supply, resale value, and future development still depend on groundwater conditions.');
+      }
+
+      if (acreage >= 320) {
+        score += 14;
+        addFinding(findings, 'Larger acreage increases the financial impact of unknown groundwater limitations.');
+      } else if (acreage >= 80) {
+        score += 9;
+        addFinding(findings, 'Medium-sized rural tracts can still justify a groundwater review before purchase, sale, financing, or development.');
+      } else {
+        score += 5;
+      }
+
+      if (waterSource === 'unknown') {
+        score += 18;
+        addFinding(findings, 'Unknown water source is a major red flag. The first question should be whether reliable groundwater or public water is actually available.');
+      } else if (waterSource === 'none') {
+        score += 20;
+        addFinding(findings, 'No known water source creates immediate due diligence risk for residential, livestock, or development use.');
+      } else if (waterSource === 'domestic') {
+        score += 10;
+        addFinding(findings, 'A domestic well should be checked for construction history, nearby pumping stress, water-level trends, and long-term reliability.');
+      } else if (waterSource === 'irrigation') {
+        score += 18;
+        addFinding(findings, 'An irrigation well should be evaluated for production history, aquifer decline, saturated thickness, and future limitation risk.');
+      } else if (waterSource === 'community') {
+        score += 5;
+        addFinding(findings, 'Public or community water can lower individual well risk, but source sustainability and backup options may still matter.');
+      }
+
+      if (wellAge === 'unknown') {
+        score += 12;
+        addFinding(findings, 'Unknown well age increases uncertainty. Older records, missing logs, or undocumented construction can hide expensive problems.');
+      } else if (wellAge === 'older') {
+        score += 13;
+        addFinding(findings, 'Older wells can be more vulnerable to declining water levels, construction issues, pump limitations, and undocumented repairs.');
+      } else if (wellAge === 'middle') {
+        score += 7;
+      } else if (wellAge === 'newer') {
+        score += 3;
+      } else if (wellAge === 'none') {
+        score += 10;
+      }
+
+      if (neighborIrrigation === 'heavy') {
+        score += 20;
+        addFinding(findings, 'Heavy nearby irrigation may increase drawdown, interference risk, and long-term aquifer stress.');
+      } else if (neighborIrrigation === 'some') {
+        score += 10;
+        addFinding(findings, 'Nearby irrigation should be reviewed because local pumping patterns can affect water levels and well performance.');
+      } else if (neighborIrrigation === 'unknown') {
+        score += 12;
+        addFinding(findings, 'Unknown nearby irrigation means the local pumping environment has not been checked yet.');
+      } else {
+        score += 3;
+      }
+
+      if (knownDecline === 'severe') {
+        score += 24;
+        addFinding(findings, 'Known major decline concerns should trigger a deeper review before relying on the property for domestic, livestock, irrigation, or development water.');
+      } else if (knownDecline === 'moderate') {
+        score += 15;
+        addFinding(findings, 'Known decline concerns deserve a site-specific review using nearby hydrographs and aquifer data.');
+      } else if (knownDecline === 'unknown') {
+        score += 12;
+        addFinding(findings, 'Unknown decline history is not the same as low risk. It means the water-level trend has not been evaluated yet.');
+      } else {
+        score += 4;
+      }
+
+      if (decisionType === 'buying') {
+        score += 12;
+        addFinding(findings, 'Groundwater due diligence is most valuable before closing, while price, terms, inspections, and risk allocation can still be addressed.');
+      } else if (decisionType === 'lender') {
+        score += 11;
+        addFinding(findings, 'Financing decisions should consider whether groundwater limitations could affect collateral value or future income potential.');
+      } else if (decisionType === 'selling') {
+        score += 8;
+        addFinding(findings, 'A seller-side groundwater review can help build buyer confidence and reduce surprises during negotiation.');
+      } else if (decisionType === 'inherited') {
+        score += 8;
+        addFinding(findings, 'Inherited property often has undocumented water risk, especially when family history is incomplete or wells have not been recently evaluated.');
+      } else if (decisionType === 'planning') {
+        score += 6;
+      }
+
+      score = Math.min(100, Math.max(0, Math.round(score)));
+
+      let level = '';
+      let summary = '';
+      let color = '';
+
+      if (score < 35) {
+        level = 'Lower Preliminary Risk';
+        color = 'var(--low)';
+        summary = 'Your answers suggest lower immediate groundwater concern, but this does not confirm long-term supply or eliminate property-specific risk.';
+      } else if (score < 68) {
+        level = 'Moderate Preliminary Risk';
+        color = 'var(--moderate)';
+        summary = 'Your answers show enough uncertainty that a targeted groundwater review could be valuable before making a financial or land-use decision.';
+      } else {
+        level = 'High Preliminary Risk';
+        color = 'var(--high)';
+        summary = 'Your answers suggest significant groundwater uncertainty or potential exposure. A deeper review is strongly recommended before relying on this property for water-dependent use.';
+      }
+
+      if (findings.length < 4) {
+        addFinding(findings, 'A professional review can compare this screening result against actual well records, water-level measurements, aquifer data, nearby pumping, and local rules.');
+      }
+
+      document.getElementById('hpwiScoreNumber').textContent = score + '/100';
+      document.getElementById('hpwiRiskLevel').textContent = level;
+      document.getElementById('hpwiRiskSummary').textContent = summary;
+      document.getElementById('hpwiScoreBand').style.background = color;
+
+      const list = document.getElementById('hpwiFindings');
+      list.innerHTML = '';
+      findings.slice(0, 6).forEach(function(item) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        list.appendChild(li);
+      });
+
+      const subject = encodeURIComponent('Groundwater Risk Score Follow-Up');
+      const body = encodeURIComponent(
+        'I completed the HPWI Preliminary Groundwater Risk Score.\n\n' +
+        'Score: ' + score + '/100\n' +
+        'Risk Level: ' + level + '\n' +
+        'Location: ' + location + '\n' +
+        'Property Use: ' + propertyUse + '\n' +
+        'Acreage: ' + acreage + '\n' +
+        'Water Source: ' + waterSource + '\n' +
+        'Well Age: ' + wellAge + '\n' +
+        'Nearby Irrigation: ' + neighborIrrigation + '\n' +
+        'Known Decline: ' + knownDecline + '\n' +
+        'Decision Type: ' + decisionType + '\n' +
+        'Contact Email: ' + contactEmail + '\n\n' +
+        'Please contact me about a deeper groundwater review.'
+      );
+      document.getElementById('hpwiEmailLink').href = 'mailto:info@highplainswaterintel.com?subject=' + subject + '&body=' + body;
+
+      document.getElementById('hpwiResult').style.display = 'block';
+      document.getElementById('hpwiResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    function resetHpwiTool() {
+      document.getElementById('hpwiRiskForm').reset();
+      document.getElementById('hpwiResult').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
