@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPWI Multi-Well Interference Screening Tool</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f7f9;
+  margin: 0;
+  padding: 20px;
+  color: #1c1c1c;
+}
+
+.hpwi-container {
+  max-width: 1100px;
+  margin: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #103b5d;
+  margin-top: 0;
+}
+
+.hpwi-intro {
+  line-height: 1.6;
+  color: #4e5963;
+  margin-bottom: 24px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+}
+
+th {
+  background: #103b5d;
+  color: white;
+  padding: 12px;
+  font-size: 14px;
+}
+
+td {
+  border: 1px solid #d9dee3;
+  padding: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #c7d0d8;
+  box-sizing: border-box;
+}
+
+button {
+  background: #103b5d;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+  margin-right: 10px;
+}
+
+button:hover {
+  background: #0b2d46;
+}
+
+.hpwi-results {
+  margin-top: 30px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #eef3f7;
+  display: none;
+}
+
+.hpwi-score {
+  font-size: 56px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.hpwi-low {
+  color: #2e7d32;
+}
+
+.hpwi-moderate {
+  color: #b88400;
+}
+
+.hpwi-high {
+  color: #b3261e;
+}
+
+.hpwi-box {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 18px;
+  border: 1px solid #d8e0e7;
+}
+
+.hpwi-disclaimer {
+  margin-top: 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #626b73;
+}
+
+@media (max-width: 800px) {
+  table, thead, tbody, th, td, tr {
+    display: block;
+  }
+
+  th {
+    display: none;
+  }
+
+  td {
+    margin-bottom: 10px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="hpwi-container">
+
+<h1>HPWI Multi-Well Interference Screening Tool</h1>
+
+<p class="hpwi-intro">
+This preliminary screening tool is designed to help evaluate possible groundwater interference risk between nearby wells. It is intended as a high-level educational and planning tool only and should not be used as a substitute for aquifer testing, engineering studies, or site-specific hydrogeologic analysis.
+</p>
+
+<table id="wellTable">
+<thead>
+<tr>
+<th>Well Name</th>
+<th>Well Type</th>
+<th>Pumping Rate (GPM)</th>
+<th>Distance to Nearby Wells (ft)</th>
+<th>Estimated Saturated Thickness (ft)</th>
+<th>Nearby Irrigation Density</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><input type="text" value="Well 1"></td>
+<td>
+<select>
+<option>Domestic</option>
+<option>Irrigation</option>
+<option>Livestock</option>
+<option>Municipal</option>
+</select>
+</td>
+<td><input type="number" value="25"></td>
+<td><input type="number" value="1000"></td>
+<td><input type="number" value="120"></td>
+<td>
+<select>
+<option>Low</option>
+<option selected>Moderate</option>
+<option>High</option>
+</select>
+</td>
+</tr>
+<tr>
+<td><input type="text" value="Well 2"></td>
+<td>
+<select>
+<option>Domestic</option>
+<option selected>Irrigation</option>
+<option>Livestock</option>
+<option>Municipal</option>
+</select>
+</td>
+<td><input type="number" value="600"></td>
+<td><input type="number" value="1000"></td>
+<td><input type="number" value="120"></td>
+<td>
+<select>
+<option>Low</option>
+<option>Moderate</option>
+<option selected>High</option>
+</select>
+</td>
+</tr>
+</tbody>
+</table>
+
+<button onclick="addWell()">Add Another Well</button>
+<button onclick="calculateRisk()">Calculate Interference Risk</button>
+
+<div id="results" class="hpwi-results">
+<div id="score" class="hpwi-score">0</div>
+<h2 id="riskLabel">Risk Level</h2>
+<p id="riskSummary"></p>
+
+<div class="hpwi-box">
+<h3>Preliminary Findings</h3>
+<ul id="findings"></ul>
+</div>
+
+<div class="hpwi-box">
+<h3>Recommended Next Steps</h3>
+<ul>
+<li>Review nearby pumping density and historical water-level trends.</li>
+<li>Evaluate well spacing and aquifer thickness in the local area.</li>
+<li>Compare pumping demand against long-term aquifer conditions.</li>
+<li>Consider a more detailed HPWI groundwater evaluation.</li>
+</ul>
+</div>
+
+<div class="hpwi-box">
+<h3>Request a Detailed HPWI Review</h3>
+<p>
+A professional HPWI review may include nearby well analysis, mapped aquifer conditions, historical groundwater trends, pumping stress evaluation, and localized groundwater risk interpretation.
+</p>
+<a id="emailLink" href="mailto:info@highplainswaterintel.com?subject=Multi-Well%20Interference%20Review">
+<button>Request Detailed Evaluation</button>
+</a>
+</div>
+
+<div class="hpwi-disclaimer">
+Disclaimer: This screening tool is intended only as a generalized planning and educational aid. Results are based on simplified user inputs and generalized groundwater assumptions. Actual groundwater conditions may vary significantly and should be evaluated using site-specific data, hydrogeologic interpretation, aquifer testing, and regulatory review.
+</div>
+</div>
+
+</div>
+
+<script>
+function addWell() {
+  const tbody = document.querySelector('#wellTable tbody');
+  const row = tbody.rows[0].cloneNode(true);
+
+  const wellNumber = tbody.rows.length + 1;
+  row.cells[0].querySelector('input').value = 'Well ' + wellNumber;
+
+  tbody.appendChild(row);
+}
+
+function calculateRisk() {
+  const rows = document.querySelectorAll('#wellTable tbody tr');
+
+  let score = 0;
+  let findings = [];
+
+  rows.forEach((row) => {
+    const type = row.cells[1].querySelector('select').value;
+    const pumping = Number(row.cells[2].querySelector('input').value);
+    const distance = Number(row.cells[3].querySelector('input').value);
+    const thickness = Number(row.cells[4].querySelector('input').value);
+    const density = row.cells[5].querySelector('select').value;
+
+    if (type === 'Irrigation') score += 20;
+    if (type === 'Municipal') score += 15;
+    if (type === 'Domestic') score += 5;
+
+    if (pumping > 800) {
+      score += 22;
+      findings.push('Very high pumping rates may increase localized drawdown and interference risk.');
+    } else if (pumping > 400) {
+      score += 15;
+      findings.push('Moderate-to-high pumping rates could affect nearby wells depending on aquifer conditions.');
+    } else {
+      score += 6;
+    }
+
+    if (distance < 1000) {
+      score += 22;
+      findings.push('Close well spacing may increase interference potential between wells.');
+    } else if (distance < 2640) {
+      score += 12;
+      findings.push('Moderate well spacing still deserves review in stressed aquifer areas.');
+    } else {
+      score += 4;
+    }
+
+    if (thickness < 75) {
+      score += 20;
+      findings.push('Lower saturated thickness may reduce long-term well reliability and increase interference sensitivity.');
+    } else if (thickness < 150) {
+      score += 10;
+    } else {
+      score += 4;
+    }
+
+    if (density === 'High') {
+      score += 18;
+      findings.push('High nearby irrigation density may increase regional pumping stress.');
+    } else if (density === 'Moderate') {
+      score += 10;
+    } else {
+      score += 3;
+    }
+  });
+
+  score = Math.min(100, Math.round(score / rows.length));
+
+  const scoreDiv = document.getElementById('score');
+  const riskLabel = document.getElementById('riskLabel');
+  const riskSummary = document.getElementById('riskSummary');
+
+  scoreDiv.textContent = score + '/100';
+
+  scoreDiv.classList.remove('hpwi-low', 'hpwi-moderate', 'hpwi-high');
+
+  if (score < 35) {
+    scoreDiv.classList.add('hpwi-low');
+    riskLabel.textContent = 'Lower Preliminary Interference Risk';
+    riskSummary.textContent = 'Current inputs suggest lower immediate interference concern, although local aquifer conditions should still be reviewed.';
+  } else if (score < 70) {
+    scoreDiv.classList.add('hpwi-moderate');
+    riskLabel.textContent = 'Moderate Preliminary Interference Risk';
+    riskSummary.textContent = 'Current inputs suggest enough uncertainty or pumping stress to justify additional groundwater review.';
+  } else {
+    scoreDiv.classList.add('hpwi-high');
+    riskLabel.textContent = 'High Preliminary Interference Risk';
+    riskSummary.textContent = 'Current inputs suggest elevated interference potential and possible long-term groundwater concerns.';
+  }
+
+  const findingsList = document.getElementById('findings');
+  findingsList.innerHTML = '';
+
+  const uniqueFindings = [...new Set(findings)];
+
+  uniqueFindings.slice(0, 6).forEach((item) => {
+    const li = document.createElement('li');
+    li.textContent = item;
+    findingsList.appendChild(li);
+  });
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
